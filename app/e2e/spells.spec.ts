@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { choose, dialog, expect, invoke, openSheet, phone, pick, sheetMore, sheetTab, status, test, wren } from "./fixtures";
+import { choose, dialog, expect, invoke, openSheet, pick, sheetMore, sheetTab, status, test, wren } from "./fixtures";
 
 const spell = (page: Page, name: string) => page.locator("button.spell", { hasText: name });
 /// A level's slots (or the pact slots), at the top of the Spells tab.
@@ -416,16 +416,8 @@ test("a rule grants a spell and a choice of spells", { tag: "@rules.grant-spells
   await wren(page, false, true);
   await openSheet(page, "Spells", "Wren");
   await expect(spell(page, "Light")).toBeVisible();
-  const under = await spell(page, "Light").evaluate((b) => {
-    for (let el: Element | null = b.closest(".srow"); el; el = el.previousElementSibling) {
-      const t = el.querySelector?.(".header .title") ?? (el.classList.contains("header") ? el.querySelector(".title") : null);
-      if (t) return t.textContent?.trim();
-    }
-    return null;
-  });
-  // A phone: no heading per feature, the row names it.
-  if (await phone(page)) await expect(spell(page, "Light")).toContainText("Patron's Gifts");
-  else expect(under).toBe("Patron's Gifts");
+  // One list for every class and feature: the row names where it is from.
+  await expect(spell(page, "Light")).toContainText("Patron's Gifts");
   await page.locator("button.choice", { hasText: "choose 1 Wizard" }).click();
   await pick(page, ["Sleep"]);
   await expect(page.locator("button.choice")).toHaveCount(0);

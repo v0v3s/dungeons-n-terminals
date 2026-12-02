@@ -58,7 +58,7 @@
   const chipLabel = $derived.by(() => {
     const room = desktop.current ? chipsWidth : tabWidth - 16 * ch;
     const fits = (labels: string[]) =>
-      [...labels, "All", ...(features && !desktop.current ? ["◆"] : [])].reduce((w, l) => w + (desktop.current ? (l.length + 4) * ch + 2 : l.length * ch + 18), 0) <= room;
+      [...labels, "All", ...(features ? ["◆"] : [])].reduce((w, l) => w + (desktop.current ? (l.length + 4) * ch + 2 : l.length * ch + 18), 0) <= room;
     for (const pick of [(c: Caster) => c.name, (c: Caster) => c.short]) if (fits(casters.map(pick))) return pick;
     return (c: Caster) => c.tag;
   });
@@ -342,6 +342,9 @@
           >{chipLabel(c)}</button
         >
       {/each}
+      {#if features}
+        <button class="chip feat" aria-pressed={show === "features"} aria-label="Features" title="Feats and other features" onclick={() => (show = show === "features" ? "all" : "features")}>◆</button>
+      {/if}
     </div>
   {/if}
   <div class="top">

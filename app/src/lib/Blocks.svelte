@@ -3,6 +3,7 @@
   import type { Block, Link } from "./api";
   import Blocks from "./Blocks.svelte";
   import Spans from "./Spans.svelte";
+  import { desktop } from "./screen";
 
   let { blocks, onlink }: { blocks: Block[]; onlink: (link: Link) => void } = $props();
 
@@ -11,8 +12,9 @@
   /// A cell with nothing to say ("", "—", "-").
   const empty = (spans: { text: string }[]) => ["", "—", "-", "–"].includes(text(spans));
 
-  /// Tables too wide for their place, by index: drawn as one block per row
-  /// instead, never scrolled sideways (a sideways swipe changes the page).
+  /// Tables too wide for their place on a phone or a tablet, by index:
+  /// drawn as one block per row instead, never scrolled sideways (a
+  /// sideways swipe changes the page). A computer scrolls them in their box.
   let stacked = $state<Record<number, boolean>>({});
   // Another entry's blocks: measured afresh.
   let measured: Block[] | null = null;
@@ -22,7 +24,7 @@
   });
   function fits(node: HTMLElement, i: number) {
     const check = () => {
-      if (node.scrollWidth > node.clientWidth + 1) stacked = { ...stacked, [i]: true };
+      if (!desktop.current && node.scrollWidth > node.clientWidth + 1) stacked = { ...stacked, [i]: true };
     };
     const seen = new ResizeObserver(check);
     seen.observe(node);
