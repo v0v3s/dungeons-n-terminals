@@ -8,6 +8,8 @@ become the release page.
 
 ## Unreleased
 
+## v1.13.0 - 2026-12-02
+
 ### Added
 
 - Companions: a **Companions** tab for the creatures serving a character
@@ -77,7 +79,6 @@ become the release page.
   Familiar) is cast without a slot, and summons its companion.
 - A class's level table too wide for a phone is shown a block per level,
   instead of scrolling sideways (which changed the page instead).
-
 
 ## v1.12.1 - 2026-11-26
 

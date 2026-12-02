@@ -1,0 +1,2 @@
+- Companions: a Companions tab for the creatures serving a character (a familiar, a steed, a summoned spirit, followers), each with its own card: hit points, AC, speed, abilities, skills and actions, all rolling in its name.
+- Creatures: the data's creatures (and the SRD 5.2.1's, built in) in the compendium's new Creatures category as stat blocks (narrow enough for a phone), found with #creature, #familiar, #beast or ^0; data zips made with scripts/pack-data.sh take them along.
