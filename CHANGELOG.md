@@ -47,8 +47,12 @@ become the release page.
   - Spells: one compact list for every class, filtered by class chips on
     one line (short names, then coloured letters), with the slots left
     beside each level and a Spellcasting table for several classes.
-  - Notes: each folder a section with its count and a +, its first notes
-    and the rest a tap away, a note's status or type at its right.
+  - Notes: each folder a section with its count and a + (an empty one
+    too), its first notes and the rest a tap away, a note's status or
+    type at its right. + note asks which kind (Session first, then NPC,
+    Quest, Place, Character, Faction, Lore, or a plain note): each is made
+    from its template in its folder, the folder made when missing, so no
+    folder is forced on anyone. A folder icon makes a new folder.
   - Campaigns: the active one first, what it uses as rows.
   - The menu: the compendium's categories with their kind's mark.
 - A spell knows where it came from (a class, a feat, an invocation):
@@ -56,9 +60,12 @@ become the release page.
   attack, and what the grant says it costs.
 - Creatures have their own mark in the compendium (▲), no longer the
   rules'.
+- The app brings its own fonts (JetBrains Mono, and Inter for a
+  computer's text): it looks the same on every system, a phone too.
 
 ### Fixed
 
+- The back arrow in the app's top bar sat lower than the title beside it.
 - The 2024 classes from newer data (which names a spell slot column `1`,
   not `1st`) had no spell slots: a level 1 Wizard could choose no spells.
 - A Wizard's spells to choose are the spells its spellbook still lacks,

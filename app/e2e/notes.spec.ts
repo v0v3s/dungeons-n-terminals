@@ -130,8 +130,12 @@ test("the notes tree: folders open and close, a note opens", { tag: "@notes.brow
 
 test("a note is made from its folder's template, and a folder is made", { tag: "@notes.new" }, async ({ page }) => {
   await go(page, "Notes");
-  await bar(page).getByRole("button", { name: "More" }).click();
-  await choose(page, "Notes", "New folder");
+  // A phone: the folder icon on the search's line; a computer: from ⋯.
+  if (await sectioned(page)) await bar(page).getByRole("button", { name: "New folder" }).click();
+  else {
+    await bar(page).getByRole("button", { name: "More" }).click();
+    await choose(page, "Notes", "New folder");
+  }
   await answer(page, "New folder", "Downtime");
   await expect(folderRow(page, "Downtime")).toBeVisible();
 
@@ -144,8 +148,8 @@ test("a note is made from its folder's template, and a folder is made", { tag: "
   await expect(note(page).locator("textarea")).toHaveValue(/# Crafting/);
 
   await toTree(page);
-  // A phone: from the folder's menu (still empty, it has no + of its own).
-  if (await sectioned(page)) await folderAction(page, "NPCs", "New note in NPCs");
+  // A phone: the + on the folder's title, empty as it is.
+  if (await sectioned(page)) await page.getByRole("button", { name: "New note in NPCs" }).click();
   else {
     await folderRow(page, "NPCs").click();
     await bar(page).getByRole("button", { name: /\+ Note/ }).click();
@@ -162,8 +166,14 @@ test("a note is made from its folder's template, and a folder is made", { tag: "
 
 test("today's session note is made from the template", { tag: "@notes.session" }, async ({ page }) => {
   await go(page, "Notes");
-  await bar(page).getByRole("button", { name: "More" }).click();
-  await choose(page, "Notes", "Today's session note");
+  // A phone: + note, its first kind; a computer: from ⋯.
+  if (await sectioned(page)) {
+    await bar(page).getByRole("button", { name: "+ note" }).click();
+    await choose(page, "New note", "Session");
+  } else {
+    await bar(page).getByRole("button", { name: "More" }).click();
+    await choose(page, "Notes", "Today's session note");
+  }
   await expect(note(page)).toContainText(/Sessions\/\d{4}-\d{2}-\d{2}\.md/);
   const path = (await note(page).textContent())!.match(/Sessions\/(\d{4}-\d{2}-\d{2})\.md/)![1];
   const text = note(page).locator("textarea");
@@ -386,9 +396,32 @@ test("on a phone the folders are sections, a note a section too", { tag: ["@note
   await npcs.getByRole("button", { name: "2 more ▾" }).click();
   await expect(npcs.locator("button.row")).toHaveCount(5);
   await expect(file(page, "Lost Ring")).toContainText("active");
-  // Empty folders on one line at the end.
-  await expect(page.locator(".fhead.empty")).toContainText("Places");
-  await expect(page.locator(".fhead.empty")).not.toContainText("NPCs");
+  // An empty folder a section too: 0, and + for a note from its template.
+  const places = page.locator(".fsec", { has: page.locator("button.dir", { hasText: "Places" }) });
+  await expect(places.locator(".fhead")).toHaveText(/^Places\s*0\s*\+$/);
+  await expect(places.locator("button.row")).toHaveCount(0);
+  await places.getByRole("button", { name: "New note in Places" }).click();
+  await answer(page, "New note in Places", "Phandalin");
+  await expect(note(page).locator("textarea")).toHaveValue(/type: place/);
+  await toTree(page);
+  await expect(places.locator(".fhead")).toHaveText(/^Places\s*1\s*\+$/);
+
+  // + note: which kind, Session first, a plain note last; no ⋯ but a folder
+  // icon. A kind's folder is made when it is missing.
+  await expect(line.getByRole("button", { name: "More" })).toHaveCount(0);
+  await expect(line.getByRole("button", { name: "New folder" })).toBeVisible();
+  await invoke(page, "note_delete", { path: "Factions" });
+  await page.reload();
+  await go(page, "Notes");
+  await expect(page.locator(".tree button.dir", { hasText: "Factions" })).toHaveCount(0);
+  await line.getByRole("button", { name: "+ note" }).click();
+  await expect(dialog(page, "New note").locator(".menu button")).toHaveText(["Session", "NPC", "Quest", "Place", "Character", "Faction", "Lore", "Note"]);
+  await choose(page, "New note", "Faction");
+  await answer(page, "New Faction", "Harpers");
+  await expect(note(page)).toContainText("Factions/Harpers.md");
+  await expect(note(page).locator("textarea")).toHaveValue(/type: faction/);
+  await toTree(page);
+  await expect(page.locator(".fsec", { has: page.locator("button.dir", { hasText: "Factions" }) }).locator("button.row")).toHaveCount(1);
 
   // A note: its name the section's title, read/edit and ⋯ on it, its path
   // under it; an empty list is just its title.

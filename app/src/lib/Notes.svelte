@@ -158,7 +158,7 @@
     if (!open || selected !== path) toggle(path);
   }
 
-  function newNote(where = folder()) {
+  function newNote(where = folder(), title = where ? `New note in ${where}` : "New note") {
     // A session note is named by its date: no title to ask.
     if (where.split("/")[0] === "Sessions") {
       session();
@@ -166,7 +166,7 @@
     }
     dialog = {
       kind: "prompt",
-      title: where ? `New note in ${where}` : "New note",
+      title,
       then: async (title) => {
         try {
           const path = await api.noteCreate(where, title);
@@ -239,12 +239,23 @@
     return label;
   }
 
-  function treeMenu() {
-    // A phone or a tablet: a folder's own menu is on its title.
-    if (!desktop.current) {
-      dialog = { kind: "menu", title: "Notes", actions: [["New folder", () => newFolder("")], ["Today's session note", session]] };
-      return;
+  /// + note on a phone or a tablet: which kind, each made from its template
+  /// and sorted into its folder (made when missing); a plain note at the
+  /// top level last. No folder is forced on anyone.
+  async function newKind() {
+    try {
+      const kinds = await api.noteKinds();
+      dialog = {
+        kind: "menu",
+        title: "New note",
+        actions: [...kinds.map(([k, f]): [string, () => void] => [k, () => newNote(f, `New ${k}`)]), ["Note", () => newNote("")]],
+      };
+    } catch (e) {
+      error = String(e);
     }
+  }
+
+  function treeMenu() {
     dialog = { kind: "menu", title: selected ? short(selected) : "Notes", actions: treeActions() };
   }
 
@@ -260,7 +271,7 @@
 
   /// A phone's or a tablet's folders as sections: the notes at the top
   /// level, each folder with what is in it (the first few, the rest on a
-  /// tap), and the empty folders on one line.
+  /// tap); an empty one too, its + making the first note from its template.
   const FEW = 3;
   let more: string[] = $state([]);
   type Group = { dir: api.NoteRow; items: (api.NoteRow & { rank: number })[]; count: number };
@@ -278,7 +289,7 @@
         g.items.push({ ...r, rank: g.count - 1 });
       }
     }
-    return { tops, groups: groups.filter((x) => x.count), empty: groups.filter((x) => !x.count).map((x) => x.dir) };
+    return { tops, groups };
   });
 
   /// What the tree's ⋯ does: a new folder, today's session note, and with a
@@ -528,12 +539,16 @@
       <div class="searchline">
         <label class="search"><span>❯</span><input bind:value={query} oninput={find} placeholder="search notes" spellcheck="false" /></label>
         {#if !desktop.current}
-          <!-- A phone or a tablet: + note (at the top level; a folder's own
-               is on its title), a quick note and ⋯ on the search's line. -->
+          <!-- A phone or a tablet: + note (which kind: each goes in its
+               folder; a folder's own + is on its title), a quick note and a
+               new folder on the search's line. -->
           <span class="ptools" role="toolbar" aria-label="Notes">
-            <button class="ghost" onclick={() => newNote("")}>+ note</button>
+            <button class="ghost" onclick={newKind}>+ note</button>
             <button class="ghost" onclick={capture}>quick note</button>
-            <button class="ghost" onclick={treeMenu} aria-label="More">⋯</button>
+            <button class="ghost icon" aria-label="New folder" title="New folder" onclick={() => newFolder("")}
+              ><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                ><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" /><path d="M12 10v6M9 13h6" /></svg
+              ></button>
           </span>
         {/if}
       </div>
@@ -574,12 +589,6 @@
               {/if}
             </div>
           {/each}
-          {#if sections.empty.length}
-            <!-- Empty folders: their names on one line, each its menu. -->
-            <div class="fhead empty">
-              {#each sections.empty as d, i (d.path)}{#if i}<span class="dot">·</span>{/if}<button class="dir" onclick={() => folderMenu(d.path)}>{d.name}</button>{/each}
-            </div>
-          {/if}
         {:else}
           {#each rows as r (r.path)}
             {#snippet line()}
@@ -1142,7 +1151,7 @@
     min-width: 0;
   }
   /* A phone or a tablet: the folders as sections, the search a prompt line
-     with + note, quick note and ⋯ on it; 36 px rows with a thin line; a
+     with + note, quick note and a new folder on it; 36 px rows with a thin line; a
      note a section with read/edit, Save and ⋯ on its title line. */
   @media not ((pointer: fine) and (min-width: 761px)) {
     .searchline {
@@ -1179,6 +1188,11 @@
       padding: 0 0.6rem;
       font-size: 0.85em;
       white-space: nowrap;
+    }
+    .ptools .icon {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0.45rem;
     }
     .notes .row {
       min-height: 38px;
@@ -1231,14 +1245,6 @@
       font-size: 0.9em;
       flex: 1;
     }
-    .fhead.empty {
-      margin-top: 0.8rem;
-      flex-wrap: wrap;
-    }
-    .fhead.empty .dir {
-      font-weight: 400;
-      font-size: 1em;
-    }
     /* The text as long as it is: the lists follow it. */
     .read {
       flex: none;
@@ -1246,9 +1252,6 @@
     }
     .query {
       margin-top: 0.8rem;
-    }
-    .fhead .dot {
-      color: var(--dim);
     }
     .more {
       background: none;

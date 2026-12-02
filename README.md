@@ -313,6 +313,10 @@ The app's icons are by Lorc and Delapouite from
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 (`app/src/lib/icons.ts`); the app credits them on its Data screen.
 
+The app's fonts, JetBrains Mono (by JetBrains) and Inter (by Rasmus
+Andersson), come with it, under the
+[SIL Open Font License 1.1](https://openfontlicense.org).
+
 ## License
 
 MIT

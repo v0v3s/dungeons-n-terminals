@@ -182,6 +182,12 @@ pub async fn note_log(app: State<'_, App>, line: String) -> Res<Option<String>> 
     notes(&inner)?.log_to_session(&line).map_err(|e| e.to_string())
 }
 
+/// The kinds of note a template makes and their folders: (kind, folder).
+#[tauri::command]
+pub async fn note_kinds() -> Vec<(String, String)> {
+    store_notes::KINDS.iter().map(|(k, f)| (k.to_string(), f.to_string())).collect()
+}
+
 /// Today's session note (a new one). Returns its path.
 #[tauri::command]
 pub async fn note_new_session(app: State<'_, App>) -> Res<String> {

@@ -21,7 +21,12 @@
   <!-- The menu is always there; Back comes after it when something is open. -->
   <button class="icon" aria-label="Menu" onclick={onmenu}>☰</button>
   {#if back}
-    <button class="icon back" aria-label="Back" onclick={onback}>‹</button>
+    <!-- Drawn, not a ‹: a glyph sits higher or lower with each font. -->
+    <button class="icon back" aria-label="Back" onclick={onback}
+      ><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        ><path d="M15 5l-7 7 7 7" /></svg
+      ></button
+    >
   {/if}
   <div class="title">
     {#if !back}<img class="brand" src="/dnt.svg" alt="dnt" />{/if}
@@ -64,8 +69,10 @@
     cursor: pointer;
   }
   .back {
-    font-size: 2em;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
   .icon:active {
     background: var(--dark);

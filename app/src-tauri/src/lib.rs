@@ -268,6 +268,7 @@ pub fn run() {
             notes::note_resolve,
             notes::note_capture,
             notes::note_new_session,
+            notes::note_kinds,
             notes::note_log,
             notes::note_character_note,
         ])

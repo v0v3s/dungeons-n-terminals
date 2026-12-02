@@ -6,12 +6,21 @@ import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
-export default defineConfig(() => ({
+export default defineConfig(({ command }) => ({
   // Tauri has no Node.js server for SSR: adapter-static, falling back to
   // index.html, makes it a single-page app.
   // See https://svelte.dev/docs/kit/single-page-apps and
   // https://v2.tauri.app/start/frontend/sveltekit/
-  plugins: [sveltekit({ adapter: adapter({ fallback: "index.html" }), preprocess: vitePreprocess() })],
+  plugins: [
+    sveltekit({
+      adapter: adapter({ fallback: "index.html" }),
+      preprocess: vitePreprocess(),
+      // In development each component's styles go with its code: served as
+      // separate files, some came back as the component's whole source
+      // instead (a page without its styles). Builds keep them separate.
+      compilerOptions: command === "serve" ? { css: "injected" } : undefined,
+    }),
+  ],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

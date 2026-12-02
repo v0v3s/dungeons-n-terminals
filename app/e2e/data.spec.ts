@@ -50,6 +50,22 @@ test.describe("with the data", () => {
     await expect(about).toContainText("github.com/v0v3s/dungeons-n-terminals");
   });
 
+  test("the text is in the app's own fonts, credited in About", { tag: "@app.fonts" }, async ({ page }) => {
+    await go(page, "Data", "About");
+    // Loaded from the app, not the system's: there to draw with.
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const faces = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+      return [...new Set(faces)];
+    });
+    expect(loaded).toContain("JetBrains Mono Variable");
+    // A computer's text is Inter, a phone's JetBrains Mono: both bundled.
+    const body = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(body).toMatch(/^"(JetBrains Mono|Inter) Variable"/);
+    const about = pane(page, "(About|Credits)");
+    await expect(about).toContainText("JetBrains Mono by JetBrains and Inter by Rasmus Andersson, under the SIL Open Font License 1.1");
+  });
+
   test("about's Source code opens the repository in the browser", { tag: "@about.source-code" }, async ({ page }) => {
     await go(page, "Data", "About");
     await pane(page, "(About|Credits)").getByRole("button", { name: "Source code" }).click();

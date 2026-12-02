@@ -707,6 +707,8 @@ export const noteSearch = (query: string) => invoke<[string, string][]>("note_se
 export const noteResolve = (target: string) => invoke<NoteLink>("note_resolve", { target });
 export const noteCapture = (text: string) => invoke<string>("note_capture", { text });
 export const noteNewSession = () => invoke<string>("note_new_session");
+/// The kinds of note a template makes and the folder each goes in: (kind, folder).
+export const noteKinds = () => invoke<[string, string][]>("note_kinds");
 export const noteForCharacter = (name: string) => invoke<string>("note_character_note", { name });
 
 // ---- homebrew editing ----

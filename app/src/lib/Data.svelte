@@ -429,6 +429,10 @@
       Icons by {iconAuthors.join(" and ")} from <span class="url">game-icons.net</span>, under CC BY 3.0
       (<span class="url">creativecommons.org/licenses/by/3.0</span>).
     </p>
+    <p class="dim">
+      Fonts: JetBrains Mono by JetBrains and Inter by Rasmus Andersson, under the SIL Open Font License 1.1
+      (<span class="url">openfontlicense.org</span>).
+    </p>
     <p class="dim srd">
       This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast
       LLC, available at <span class="url">https://www.dndbeyond.com/srd</span>. The SRD 5.2.1 is licensed under the

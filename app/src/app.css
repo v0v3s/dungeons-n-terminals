@@ -38,7 +38,8 @@
   /* The mobile app bar, a shade under the page. */
   --bar: #16161e;
 
-  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Bundled (see +layout.svelte): the same on every system. */
+  --mono: "JetBrains Mono Variable", monospace;
   --font: var(--mono);
   --size: 14px;
   --line: 1.5;
@@ -62,7 +63,7 @@
 
 @media (pointer: fine) {
   :root {
-    --font: Inter, "Segoe UI", system-ui, sans-serif;
+    --font: "Inter Variable", sans-serif;
     /* Borders a control can be seen by (3:1). */
     --border: #5f6898;
     /* A card's own edge, quieter than a control's. */

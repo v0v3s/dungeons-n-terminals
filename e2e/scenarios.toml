@@ -113,6 +113,12 @@ does = "See the version, the licence, the repository, that the SRD 5.2.1 is buil
 targets = ["tui", "app"]
 
 [[scenario]]
+id = "app.fonts"
+does = "The app's text is in its own fonts, the same on every system (JetBrains Mono, and Inter for a computer's text), loaded from the app; About credits them and their licence."
+targets = ["app"]
+not = { tui = "the terminal draws with the terminal's own font" }
+
+[[scenario]]
 id = "about.source-code"
 does = "About's Source code opens the project's repository in the browser."
 targets = ["app"]
@@ -1212,7 +1218,7 @@ not = { tui = "the terminal's data screen is its own layout of panes" }
 
 [[scenario]]
 id = "notes.phone"
-does = "On a phone the notes are a section: the search a prompt line with + note, quick note and ⋯ on it; the notes at the top level, then each folder as a section (its title its menu, its count and a + on its line, the first few notes and the rest a tap away, a note's status or type at its right), the empty folders on one line; an open note a section too (its name the title, read/edit and ⋯ on it, its path under it, an empty list just its title)."
+does = "On a phone the notes are a section: the search a prompt line with + note, quick note and a new-folder icon on it (no ⋯); + note asks which kind (Session first, then NPC, Quest, Place, Character, Faction, Lore, and a plain Note last), each made from its template in its folder, the folder made when missing, so no folder is forced on anyone; the notes at the top level, then each folder as a section (its title its menu, its count and a + on its line, the first few notes and the rest a tap away, a note's status or type at its right), an empty folder a section too (0, and + makes its first note from its template); an open note a section too (its name the title, read/edit and ⋯ on it, its path under it, an empty list just its title)."
 targets = ["android"]
 not = { tui = "the terminal's notes are its own layout of panes" }
 
