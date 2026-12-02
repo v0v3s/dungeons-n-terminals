@@ -14,6 +14,18 @@ use crate::{Result, StoreError};
 /// Folders created for a new campaign, in their default order.
 pub const DEFAULT_FOLDERS: &[&str] = &["Sessions", "NPCs", "Quests", "Places", "Party", "Factions", "Lore"];
 
+/// The kinds of note a template makes, each sorted into its folder (made
+/// when it is missing): (kind, folder). Sessions first.
+pub const KINDS: &[(&str, &str)] = &[
+    ("Session", "Sessions"),
+    ("NPC", "NPCs"),
+    ("Quest", "Quests"),
+    ("Place", "Places"),
+    ("Character", "Party"),
+    ("Faction", "Factions"),
+    ("Lore", "Lore"),
+];
+
 /// Files at the notes root that always come first, in this order.
 const PINNED: &[&str] = &["Campaign.md", "Inbox.md"];
 
@@ -705,6 +717,17 @@ mod tests {
 
     fn vars(title: &str) -> Vars {
         Vars { title: title.into(), date: "2026-10-15".into(), campaign: "Curse of Strahd".into(), character: String::new() }
+    }
+
+    #[test]
+    fn a_kind_of_note_makes_its_folder() {
+        let (_tmp, n) = notes();
+        n.write("Campaign.md", "# C\n").unwrap();
+        let (_, folder) = KINDS.iter().find(|(k, _)| *k == "Faction").unwrap();
+        let path = n.create(folder, &vars("Harpers")).unwrap();
+        assert_eq!(path, "Factions/Harpers.md");
+        assert!(n.read(&path).unwrap().contains("type: faction"));
+        assert_eq!(KINDS[0].0, "Session", "sessions first");
     }
 
     #[test]

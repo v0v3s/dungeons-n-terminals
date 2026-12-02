@@ -14,7 +14,7 @@ test("the sheet's tabs are icons, the open one named; hover or focus grows a tab
     await openSheet(page);
     const row = page.locator(".sheet .tabrow");
     const tabs = row.getByRole("tab");
-    await expect(tabs).toHaveCount(6);
+    await expect(tabs).toHaveCount(7);
     await expect(tabs.locator("svg.icon").first()).toBeVisible();
     // Left-aligned, not stretched across the sheet.
     const sheet = (await page.locator(".sheet > .head").boundingBox())!;

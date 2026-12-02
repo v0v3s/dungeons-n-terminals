@@ -13,7 +13,7 @@
     onmenu: () => void;
     onback: () => void;
     /// The screen's actions: what each shows, its name, and what it does.
-    actions?: { label: string; name: string; onclick: () => void }[];
+    actions?: { label: string; name: string; onclick: () => void; flag?: boolean }[];
   } = $props();
 </script>
 
@@ -21,7 +21,12 @@
   <!-- The menu is always there; Back comes after it when something is open. -->
   <button class="icon" aria-label="Menu" onclick={onmenu}>☰</button>
   {#if back}
-    <button class="icon back" aria-label="Back" onclick={onback}>‹</button>
+    <!-- Drawn, not a ‹: a glyph sits higher or lower with each font. -->
+    <button class="icon back" aria-label="Back" onclick={onback}
+      ><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        ><path d="M15 5l-7 7 7 7" /></svg
+      ></button
+    >
   {/if}
   <div class="title">
     {#if !back}<img class="brand" src="/dnt.svg" alt="dnt" />{/if}
@@ -31,7 +36,7 @@
   {#if actions.length}
     <div class="actions">
       {#each actions as a (a.name)}
-        <button class="action" aria-label={a.name} onclick={a.onclick}>
+        <button class="action" class:flag={a.flag} aria-label={a.name} onclick={a.onclick}>
           {#if a.label.startsWith("@")}<span class="at">@</span>{a.label.slice(1)}{:else}{a.label}{/if}
         </button>
       {/each}
@@ -64,8 +69,10 @@
     cursor: pointer;
   }
   .back {
-    font-size: 2em;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
   .icon:active {
     background: var(--dark);
@@ -89,6 +96,16 @@
     border-radius: 4px;
     padding: 0 1.2ch;
     color: var(--fg);
+  }
+  /* Something still to do (spells to choose): a cyan pill. */
+  .action.flag {
+    min-height: 30px;
+    align-self: center;
+    border-color: rgb(125 207 255 / 0.55);
+    border-radius: 99px;
+    background: rgb(125 207 255 / 0.08);
+    color: var(--cyan);
+    font-size: 0.9em;
   }
   .action:active {
     background: var(--dark);
