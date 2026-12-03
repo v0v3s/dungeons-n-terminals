@@ -50,6 +50,9 @@ case "$target" in
     fi
     adb -s "$serial" install -r "${DNT_E2E_APK:-src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk}"
     adb -s "$serial" shell am force-stop cz.v0v3s.dnt
+    # No system "isn't responding" or "keeps stopping" dialog over the app
+    # (a slow emulator shows them): the touches through adb would land on it.
+    adb -s "$serial" shell settings put global hide_error_dialogs 1
     set -- --grep-invert @windows "$@"
     ;;
   windows)

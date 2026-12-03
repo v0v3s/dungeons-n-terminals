@@ -68,6 +68,8 @@ become the release page.
 ### Fixed
 
 - The back arrow in the app's top bar sat lower than the title beside it.
+- In the app, Enter in a dialog could also answer a list that was just closing (a
+  follower could join twice).
 - The 2024 classes from newer data (which names a spell slot column `1`,
   not `1st`) had no spell slots: a level 1 Wizard could choose no spells.
 - A Wizard's spells to choose are the spells its spellbook still lacks,

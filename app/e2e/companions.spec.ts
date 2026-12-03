@@ -88,7 +88,18 @@ test("any creature joins as a follower", { tag: "@companions.follower" }, async 
   await openSheet(page, "Companions", "Mira");
   await page.getByRole("button", { name: "Add a companion" }).click();
   await choose(page, "Add a companion", "A follower…");
+  // The creature picker slow to fade out (as on a busy computer): it is
+  // still there when the next dialog opens, and Enter there is that
+  // dialog's, never the picker's.
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    (window as unknown as { slow: () => void }).slow = () => (Element.prototype.animate = animate);
+    Element.prototype.animate = function (keys, opts) {
+      return animate.call(this, keys, typeof opts === "object" ? { ...opts, duration: 60_000 } : 60_000);
+    };
+  });
   await creature(page, "Wolf");
+  await page.evaluate(() => (window as unknown as { slow: () => void }).slow());
 
   const wolf = card(page, "Wolf");
   await expect(wolf).toContainText("Follower");
@@ -103,6 +114,8 @@ test("any creature joins as a follower", { tag: "@companions.follower" }, async 
   await wolf.getByRole("button", { name: "Damage" }).click();
   await answer(page, "Damage to Wolf", "5");
   await expect(wolf.locator(".hp")).toContainText("6/11");
+  await expect(card(page, "Wolf")).toHaveCount(1);
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   await wolf.getByRole("button", { name: "Heal" }).click();
   await answer(page, "Heal Wolf", "3");
   await expect(wolf.locator(".hp")).toContainText("9/11");
