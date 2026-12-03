@@ -22,18 +22,25 @@
     if (measured !== null && blocks !== measured) stacked = {};
     measured = blocks;
   });
-  function fits(node: HTMLElement, i: number) {
+  // Measured when drawn, resized, or given another table.
+  function fits(node: HTMLElement, at: [number, Block]) {
+    let i = at[0];
     const check = () => {
       if (!desktop.current && node.scrollWidth > node.clientWidth + 1) stacked = { ...stacked, [i]: true };
     };
     const seen = new ResizeObserver(check);
     seen.observe(node);
     check();
-    return { destroy: () => seen.disconnect() };
+    return {
+      update: (next: [number, Block]) => {
+        i = next[0];
+        check();
+      },
+      destroy: () => seen.disconnect(),
+    };
   }
 </script>
 
-{#key blocks}
 {#each blocks as b, i (i)}
   {#if b.type === "heading"}
     {#if b.c.level <= 1}
@@ -62,7 +69,7 @@
       {/each}
     </div>
   {:else if b.type === "table"}
-    <div class="table" use:fits={i}>
+    <div class="table" use:fits={[i, b]}>
       {#if b.c.caption}<div class="caption"><Spans spans={b.c.caption} {onlink} /></div>{/if}
       <table>
         {#if b.c.header.length}
@@ -96,7 +103,6 @@
     <hr />
   {/if}
 {/each}
-{/key}
 
 <style>
   p {
