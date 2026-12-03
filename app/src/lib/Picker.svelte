@@ -69,6 +69,10 @@
   }
 
   function onkey(e: KeyboardEvent) {
+    // Keys typed in another dialog are not this one's: a picker that was
+    // answered is still there while it fades out.
+    const mine = list?.closest("[role=dialog]");
+    if (mine && e.target instanceof Element && e.target !== document.body && !mine.contains(e.target)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       move(1);
